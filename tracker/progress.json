@@ -1,0 +1,21 @@
+{
+  "student": "Abdo",
+  "phase": "Phase 1 — Python Basics & Functions",
+  "started": "2026-04-10",
+  "lessons": [
+    { "id": 1, "title": "Variables & Input",       "status": "pending",   "completed_at": null },
+    { "id": 2, "title": "Data Types",               "status": "pending",   "completed_at": null },
+    { "id": 3, "title": "Conditionals (if/else)",   "status": "pending",   "completed_at": null },
+    { "id": 4, "title": "Loops (for / while)",      "status": "pending",   "completed_at": null },
+    { "id": 5, "title": "Functions",                "status": "pending",   "completed_at": null },
+    { "id": 6, "title": "Lists & Tuples",           "status": "pending",   "completed_at": null },
+    { "id": 7, "title": "Dictionaries & Sets",      "status": "pending",   "completed_at": null },
+    { "id": 8, "title": "File I/O Basics",          "status": "pending",   "completed_at": null }
+  ],
+  "assignments": [
+    { "id": 1, "title": "Hello, World!",            "status": "pending",   "score": null, "completed_at": null },
+    { "id": 2, "title": "Calculator",               "status": "pending",   "score": null, "completed_at": null },
+    { "id": 3, "title": "Grade Checker",            "status": "pending",   "score": null, "completed_at": null },
+    { "id": 4, "title": "Number Guessing Game",     "status": "pending",   "score": null, "completed_at": null }
+  ]
+}

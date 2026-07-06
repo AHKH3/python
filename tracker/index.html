@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Study Tracker — Phase 1: Python</title>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Noto+Naskh+Arabic:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --blue:        #0d45de;
+  --blue-dark:   #0930a0;
+  --blue-light:  #3a6aff;
+  --bg-mid:      #8aaee3;
+  --card:        rgba(255,255,255,0.88);
+  --card-solid:  #ffffff;
+  --text:        #0d1a3a;
+  --text-muted:  #3a4e78;
+  --hero-dark:   #0a1628;
+  --hero-mid:    #0d2050;
+  --green:       #059669;
+  --gold:        #d97706;
+  --red:         #dc2626;
+  --shadow-sm:   0 2px 8px rgba(13,69,222,0.10);
+  --shadow-md:   0 6px 24px rgba(13,69,222,0.14), 0 2px 8px rgba(13,69,222,0.08);
+  --shadow-lg:   0 12px 40px rgba(13,69,222,0.18), 0 4px 12px rgba(13,69,222,0.10);
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: 'Noto Naskh Arabic', serif;
+  background: var(--bg-mid);
+  background-image:
+    radial-gradient(ellipse at 20% 20%, rgba(13,69,222,0.18) 0%, transparent 60%),
+    radial-gradient(ellipse at 80% 80%, rgba(13,48,160,0.12) 0%, transparent 60%);
+  min-height: 100vh;
+  color: var(--text);
+}
+
+/* ── Hero ─────────────────────────────────────────────── */
+.hero {
+  background: linear-gradient(135deg, var(--hero-dark) 0%, var(--hero-mid) 60%, #071a3e 100%);
+  position: relative; overflow: hidden;
+  padding: 48px 40px 40px;
+  text-align: center;
+}
+.hero::before {
+  content: '';
+  position: absolute; inset: 0;
+  background:
+    radial-gradient(ellipse at 20% 60%, rgba(13,69,222,0.3) 0%, transparent 55%),
+    radial-gradient(ellipse at 80% 20%, rgba(14,165,233,0.2) 0%, transparent 50%);
+}
+.hero-orb {
+  position: absolute;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.05);
+}
+.hero-orb.a { width: 220px; height: 220px; top: -60px; left: -60px; }
+.hero-orb.b { width: 140px; height: 140px; bottom: -40px; right: 10%; }
+.hero-content { position: relative; z-index: 1; }
+.hero-badge {
+  display: inline-block;
+  background: rgba(13,69,222,0.35);
+  border: 1px solid rgba(58,106,255,0.4);
+  color: #93c5fd;
+  border-radius: 20px;
+  padding: 4px 16px;
+  font-size: 0.82rem;
+  font-family: 'JetBrains Mono', monospace;
+  letter-spacing: 0.5px;
+  margin-bottom: 14px;
+}
+.hero h1 {
+  font-family: 'Amiri', serif;
+  font-size: 2.4rem;
+  color: #ffffff;
+  line-height: 1.3;
+  margin-bottom: 8px;
+}
+.hero p {
+  color: rgba(255,255,255,0.65);
+  font-size: 1rem;
+  margin-bottom: 28px;
+}
+
+/* ── Overall Progress Ring ────────────────────────────── */
+.overall-ring-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 28px;
+  flex-wrap: wrap;
+}
+.ring-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+.ring-svg { transform: rotate(-90deg); }
+.ring-track { fill: none; stroke: rgba(255,255,255,0.12); stroke-width: 8; }
+.ring-fill  { fill: none; stroke: var(--blue-light); stroke-width: 8;
+              stroke-linecap: round; transition: stroke-dashoffset 0.8s cubic-bezier(.4,0,.2,1); }
+.ring-label { position: relative; }
+.ring-pct {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 2rem; font-weight: 600;
+  color: #fff;
+  position: absolute;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+}
+.ring-container { position: relative; width: 90px; height: 90px; }
+.ring-caption { color: rgba(255,255,255,0.6); font-size: 0.82rem; }
+
+.stat-pills { display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; }
+.stat-pill {
+  background: rgba(255,255,255,0.08);
+  border: 1px solid rgba(255,255,255,0.14);
+  border-radius: 12px;
+  padding: 10px 18px;
+  text-align: center;
+  min-width: 90px;
+}
+.stat-num { font-family: 'JetBrains Mono', monospace; font-size: 1.5rem; font-weight: 600; color: #fff; }
+.stat-lbl { font-size: 0.75rem; color: rgba(255,255,255,0.5); margin-top: 2px; }
+
+/* ── Main Layout ─────────────────────────────────────── */
+.main { max-width: 980px; margin: 0 auto; padding: 32px 20px 60px; }
+.sections { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+@media (max-width: 700px) { .sections { grid-template-columns: 1fr; } }
+
+/* ── Section Card ────────────────────────────────────── */
+.section-card {
+  background: var(--card);
+  border-radius: 18px;
+  box-shadow: var(--shadow-md);
+  overflow: hidden;
+}
+.section-head {
+  padding: 20px 24px 16px;
+  border-bottom: 1px solid rgba(13,69,222,0.08);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.section-icon {
+  width: 42px; height: 42px; border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.3rem; flex-shrink: 0;
+}
+.section-icon.lessons    { background: rgba(13,69,222,0.1); }
+.section-icon.assignments{ background: rgba(5,150,105,0.1); }
+.section-title { font-size: 1.05rem; font-weight: 700; color: var(--text); }
+.section-sub   { font-size: 0.8rem; color: var(--text-muted); margin-top: 2px; }
+
+/* progress bar */
+.prog-bar-wrap { padding: 0 24px 14px; padding-top: 14px; }
+.prog-bar-bg {
+  background: rgba(13,69,222,0.09);
+  border-radius: 99px; height: 8px; overflow: hidden;
+}
+.prog-bar-fill {
+  height: 100%; border-radius: 99px;
+  transition: width 0.7s cubic-bezier(.4,0,.2,1);
+}
+.prog-bar-fill.lessons     { background: linear-gradient(90deg, var(--blue-dark), var(--blue-light)); }
+.prog-bar-fill.assignments { background: linear-gradient(90deg, #047857, var(--green)); }
+.prog-bar-txt {
+  display: flex; justify-content: space-between;
+  font-size: 0.75rem; color: var(--text-muted);
+  margin-top: 5px;
+}
+
+/* items */
+.items-list { padding: 0 16px 16px; }
+.item-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 8px;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: background 0.15s;
+  position: relative;
+}
+.item-row:hover { background: rgba(13,69,222,0.05); }
+.item-row:active { background: rgba(13,69,222,0.09); }
+.item-row + .item-row { border-top: 1px solid rgba(13,69,222,0.06); }
+
+.check-box {
+  width: 26px; height: 26px; border-radius: 8px; flex-shrink: 0;
+  border: 2px solid rgba(13,69,222,0.25);
+  display: flex; align-items: center; justify-content: center;
+  transition: all 0.2s;
+  background: white;
+}
+.item-row.done .check-box {
+  background: var(--green);
+  border-color: var(--green);
+}
+.check-icon { font-size: 0.85rem; opacity: 0; transition: opacity 0.2s; }
+.item-row.done .check-icon { opacity: 1; }
+
+.item-info { flex: 1; min-width: 0; }
+.item-num  { font-family: 'JetBrains Mono', monospace; font-size: 0.7rem;
+              color: var(--text-muted); margin-bottom: 1px; }
+.item-name { font-size: 0.92rem; font-weight: 600; color: var(--text);
+              white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.item-row.done .item-name { color: var(--text-muted); text-decoration: line-through; }
+
+.item-date  { font-family: 'JetBrains Mono', monospace; font-size: 0.7rem;
+               color: var(--green); opacity: 0; transition: opacity 0.2s; }
+.item-row.done .item-date { opacity: 1; }
+
+/* score badge */
+.score-badge {
+  background: rgba(5,150,105,0.12);
+  color: var(--green); border-radius: 8px;
+  padding: 2px 8px; font-size: 0.75rem;
+  font-family: 'JetBrains Mono', monospace;
+  display: none;
+}
+.item-row.done .score-badge { display: block; }
+
+/* score input (hidden by default) */
+.score-input {
+  width: 56px; padding: 4px 6px; border-radius: 6px;
+  border: 1px solid rgba(13,69,222,0.3);
+  font-family: 'JetBrains Mono', monospace; font-size: 0.8rem;
+  outline: none; display: none;
+  color: var(--text);
+}
+.score-input:focus { border-color: var(--blue); box-shadow: 0 0 0 2px rgba(13,69,222,0.1); }
+
+/* ── Reset button ───────────────────────────────────── */
+.footer {
+  text-align: center;
+  margin-top: 32px;
+}
+.btn-reset {
+  background: rgba(255,255,255,0.7);
+  border: 1px solid rgba(13,69,222,0.2);
+  border-radius: 10px;
+  padding: 9px 24px;
+  font-family: 'Noto Naskh Arabic', serif;
+  font-size: 0.9rem;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.btn-reset:hover { background: white; color: var(--red); border-color: var(--red); transform: translateY(-1px); box-shadow: var(--shadow-sm); }
+.btn-reset:active { transform: scale(0.97); }
+
+/* ── Toast ─────────────────────────────────────────── */
+.toast {
+  position: fixed; bottom: 28px; left: 50%; transform: translateX(-50%) translateY(20px);
+  background: var(--hero-dark);
+  color: white; border-radius: 12px;
+  padding: 10px 22px; font-size: 0.9rem;
+  box-shadow: var(--shadow-lg);
+  opacity: 0; transition: all 0.3s cubic-bezier(.4,0,.2,1);
+  pointer-events: none; z-index: 999;
+  white-space: nowrap;
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+
+<!-- ── Hero ────────────────────────────────────────────── -->
+<div class="hero">
+  <div class="hero-orb a"></div>
+  <div class="hero-orb b"></div>
+  <div class="hero-content">
+    <div class="hero-badge">Phase 1 — Python Basics &amp; Functions</div>
+    <h1>📚 متابعة التقدم الدراسي</h1>
+    <p>اضغط على أي درس أو واجب لتحديده كـ مكتمل</p>
+
+    <div class="overall-ring-wrap">
+      <div class="ring-box">
+        <div class="ring-container">
+          <svg class="ring-svg" width="90" height="90" viewBox="0 0 90 90">
+            <circle class="ring-track" cx="45" cy="45" r="36"/>
+            <circle id="ring-fill" class="ring-fill" cx="45" cy="45" r="36"
+                    stroke-dasharray="226.2" stroke-dashoffset="226.2"/>
+          </svg>
+          <div class="ring-label">
+            <span class="ring-pct" id="overall-pct">0%</span>
+          </div>
+        </div>
+        <div class="ring-caption">التقدم الكلي</div>
+      </div>
+
+      <div class="stat-pills">
+        <div class="stat-pill">
+          <div class="stat-num" id="stat-lessons">0/8</div>
+          <div class="stat-lbl">الدروس</div>
+        </div>
+        <div class="stat-pill">
+          <div class="stat-num" id="stat-assigns">0/4</div>
+          <div class="stat-lbl">الواجبات</div>
+        </div>
+        <div class="stat-pill">
+          <div class="stat-num" id="stat-days">0</div>
+          <div class="stat-lbl">يوم منذ البدء</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── Main Content ─────────────────────────────────────── -->
+<div class="main">
+  <div class="sections">
+
+    <!-- Lessons -->
+    <div class="section-card">
+      <div class="section-head">
+        <div class="section-icon lessons">📖</div>
+        <div>
+          <div class="section-title">الدروس</div>
+          <div class="section-sub">Phase 1 — 8 دروس</div>
+        </div>
+      </div>
+      <div class="prog-bar-wrap">
+        <div class="prog-bar-bg">
+          <div class="prog-bar-fill lessons" id="lessons-bar" style="width:0%"></div>
+        </div>
+        <div class="prog-bar-txt">
+          <span id="lessons-done-txt">0 مكتمل</span>
+          <span id="lessons-pct-txt">0%</span>
+        </div>
+      </div>
+      <div class="items-list" id="lessons-list"></div>
+    </div>
+
+    <!-- Assignments -->
+    <div class="section-card">
+      <div class="section-head">
+        <div class="section-icon assignments">✏️</div>
+        <div>
+          <div class="section-title">الواجبات</div>
+          <div class="section-sub">Phase 1 — 4 واجبات</div>
+        </div>
+      </div>
+      <div class="prog-bar-wrap">
+        <div class="prog-bar-bg">
+          <div class="prog-bar-fill assignments" id="assigns-bar" style="width:0%"></div>
+        </div>
+        <div class="prog-bar-txt">
+          <span id="assigns-done-txt">0 مكتمل</span>
+          <span id="assigns-pct-txt">0%</span>
+        </div>
+      </div>
+      <div class="items-list" id="assigns-list"></div>
+    </div>
+
+  </div>
+
+  <div class="footer">
+    <button class="btn-reset" onclick="resetAll()">🔄 إعادة تعيين التقدم</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ── Data ──────────────────────────────────────────────────────
+const DEFAULT_DATA = {
+  student: "Abdo",
+  started: "2026-04-10",
+  lessons: [
+    { id: 1, title: "Variables & Input",      ar: "المتغيرات والإدخال" },
+    { id: 2, title: "Data Types",             ar: "أنواع البيانات" },
+    { id: 3, title: "Conditionals (if/else)", ar: "الشروط if/else" },
+    { id: 4, title: "Loops (for / while)",    ar: "الحلقات for/while" },
+    { id: 5, title: "Functions",              ar: "الدوال Functions" },
+    { id: 6, title: "Lists & Tuples",         ar: "القوائم والـ Tuples" },
+    { id: 7, title: "Dictionaries & Sets",    ar: "القواميس والـ Sets" },
+    { id: 8, title: "File I/O Basics",        ar: "التعامل مع الملفات" },
+  ],
+  assignments: [
+    { id: 1, title: "Hello, World!",          ar: "Hello, World!" },
+    { id: 2, title: "Calculator",             ar: "آلة حاسبة" },
+    { id: 3, title: "Grade Checker",          ar: "فاحص الدرجات" },
+    { id: 4, title: "Number Guessing Game",   ar: "لعبة تخمين الأرقام" },
+  ]
+};
+
+const API = 'http://localhost:5050/progress';
+
+// ── State is loaded async from server ────────────────────────
+let state = { lessons: {}, assignments: {} };
+
+async function loadState() {
+  try {
+    const res = await fetch(API);
+    if (!res.ok) throw new Error();
+    const data = await res.json();
+    state = {
+      lessons:     data.lessons     || {},
+      assignments: data.assignments || {},
+      started:     data.started     || DEFAULT_DATA.started
+    };
+  } catch(e) {
+    showToast('⚠️ تعذّر الاتصال بالسيرفر — شغّل server.py أولاً');
+  }
+  render();
+}
+
+async function saveState(s) {
+  try {
+    await fetch(API, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        student:     DEFAULT_DATA.student,
+        started:     s.started || DEFAULT_DATA.started,
+        lessons:     s.lessons,
+        assignments: s.assignments
+      })
+    });
+  } catch(e) {
+    showToast('⚠️ لم يتم الحفظ — السيرفر غير متاح');
+  }
+}
+
+// ── Render ────────────────────────────────────────────────────
+function today() {
+  return new Date().toISOString().slice(0,10);
+}
+function daysSince(dateStr) {
+  const start = new Date(dateStr);
+  const now   = new Date();
+  return Math.floor((now - start) / 86400000);
+}
+
+function renderList(containerId, items, type) {
+  const container = document.getElementById(containerId);
+  container.innerHTML = '';
+  items.forEach(item => {
+    const info   = state[type][item.id] || {};
+    const isDone = !!info.done;
+    const row = document.createElement('div');
+    row.className = 'item-row' + (isDone ? ' done' : '');
+    row.dataset.id   = item.id;
+    row.dataset.type = type;
+
+    const scoreHtml = type === 'assignments'
+      ? `<span class="score-badge">${info.score ? info.score + ' / 100' : '✓'}</span>
+         <input class="score-input" type="number" min="0" max="100" placeholder="درجة"
+                onclick="event.stopPropagation()"
+                onkeydown="scoreKey(event,${item.id})"
+                id="score-${item.id}">`
+      : '';
+
+    row.innerHTML = `
+      <div class="check-box">
+        <span class="check-icon">✓</span>
+      </div>
+      <div class="item-info">
+        <div class="item-num">${String(item.id).padStart(2,'0')} · ${item.title}</div>
+        <div class="item-name">${item.ar}</div>
+      </div>
+      ${scoreHtml}
+      <div class="item-date">${info.date || ''}</div>
+    `;
+
+    row.addEventListener('click', () => toggleItem(item.id, type));
+    container.appendChild(row);
+  });
+}
+
+function updateStats() {
+  const totalL = DEFAULT_DATA.lessons.length;
+  const totalA = DEFAULT_DATA.assignments.length;
+  const doneL  = Object.values(state.lessons).filter(v => v.done).length;
+  const doneA  = Object.values(state.assignments).filter(v => v.done).length;
+
+  const pctL = Math.round(100 * doneL / totalL);
+  const pctA = Math.round(100 * doneA / totalA);
+  const pctAll = Math.round(100 * (doneL + doneA) / (totalL + totalA));
+
+  document.getElementById('lessons-bar').style.width = pctL + '%';
+  document.getElementById('assigns-bar').style.width = pctA + '%';
+  document.getElementById('lessons-done-txt').textContent = doneL + ' مكتمل';
+  document.getElementById('lessons-pct-txt').textContent  = pctL + '%';
+  document.getElementById('assigns-done-txt').textContent = doneA + ' مكتمل';
+  document.getElementById('assigns-pct-txt').textContent  = pctA + '%';
+
+  document.getElementById('stat-lessons').textContent = doneL + '/' + totalL;
+  document.getElementById('stat-assigns').textContent = doneA + '/' + totalA;
+  document.getElementById('stat-days').textContent    = daysSince(state.started || DEFAULT_DATA.started);
+
+  document.getElementById('overall-pct').textContent = pctAll + '%';
+  const circ = 2 * Math.PI * 36;
+  const offset = circ - (circ * pctAll / 100);
+  document.getElementById('ring-fill').style.strokeDashoffset = offset;
+}
+
+function render() {
+  renderList('lessons-list', DEFAULT_DATA.lessons, 'lessons');
+  renderList('assigns-list', DEFAULT_DATA.assignments, 'assignments');
+  updateStats();
+}
+
+// ── Toggle ────────────────────────────────────────────────────
+async function toggleItem(id, type) {
+  const info = state[type][id] || {};
+  if (!info.done) {
+    if (type === 'assignments') {
+      const inp = document.getElementById('score-' + id);
+      if (inp) {
+        inp.style.display = 'block';
+        inp.focus();
+        return;
+      }
+    }
+    markDone(id, type, null);
+  } else {
+    delete state[type][id];
+    await saveState(state);
+    render();
+    showToast('↩️ تم إلغاء التحديد');
+  }
+}
+
+function scoreKey(e, id) {
+  if (e.key === 'Enter') {
+    const val = e.target.value.trim();
+    const score = val !== '' ? parseInt(val) : null;
+    e.target.style.display = 'none';
+    markDone(id, 'assignments', score);
+  }
+  if (e.key === 'Escape') {
+    e.target.style.display = 'none';
+    markDone(id, 'assignments', null);
+  }
+}
+
+async function markDone(id, type, score) {
+  state[type][id] = { done: true, date: today(), score };
+  await saveState(state);
+  render();
+  showToast('✅ تم الحفظ في progress.json');
+}
+
+// ── Reset ─────────────────────────────────────────────────────
+async function resetAll() {
+  if (!confirm('هل أنت متأكد من إعادة تعيين كل التقدم؟')) return;
+  state = { lessons: {}, assignments: {}, started: DEFAULT_DATA.started };
+  await saveState(state);
+  render();
+  showToast('🔄 تم إعادة التعيين');
+}
+
+// ── Toast ─────────────────────────────────────────────────────
+let toastTimer;
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+// ── Init ──────────────────────────────────────────────────────
+loadState();
+</script>
+</body>
+</html>
